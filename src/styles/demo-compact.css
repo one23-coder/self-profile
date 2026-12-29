@@ -1,0 +1,191 @@
+/*
+ * Short laptop screens (about 700px tall, or a 1080p panel at 150% zoom).
+ * The demo pages keep their heading compact so the control that produces the
+ * result — play, the first choice, the budget slider — is on the first screen
+ * without scrolling. Taller viewports are untouched.
+ *
+ * Selectors are prefixed with #app so they outrank the scoped component rules.
+ */
+@media (max-height: 760px) and (min-width: 901px) {
+  #app .demo {
+    padding-top: calc(var(--header-h) + 14px);
+  }
+
+  /* The listening room and the scene start under the header, not below it. */
+  #app .demo.demo--room {
+    padding-top: 0;
+  }
+
+  #app .demo .shell .ch__kicker {
+    margin-top: 12px;
+  }
+
+  #app .demo .shell .ch__title {
+    margin-top: 8px;
+    font-size: clamp(30px, 3.4vw, 46px);
+  }
+
+  #app .demo .shell .ch__tagline {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  #app .demo .shell .ch__status {
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  #app .demo > .stage {
+    margin-top: 16px;
+    padding-block: 16px;
+  }
+
+  #app .demo.demo--room > .stage {
+    margin-top: 0;
+    padding-block: calc(var(--header-h) + 10px) 14px;
+  }
+
+  /* The whole listening room — numbers, headphones, bench and the report date — has to fit a 720px screen. */
+  #app .demo.demo--room .readout__row {
+    padding-block: 7px;
+  }
+
+  #app .demo.demo--room .readout__value {
+    font-size: clamp(26px, 2.4vw, 34px);
+  }
+
+  #app .demo .stage .hp__canvas {
+    height: clamp(240px, 40vh, 300px);
+  }
+
+  /* Sono listening bench */
+  #app .demo .stage .bench {
+    gap: 10px;
+  }
+
+  #app .demo .stage .bench .bench__clips button {
+    padding: 7px 12px;
+  }
+
+  #app .demo .stage .bench .bench__wave {
+    padding-top: 4px;
+  }
+
+  #app .demo .stage .bench .bench__canvas {
+    height: 96px;
+  }
+
+  #app .demo.demo--room .stage__model {
+    margin-top: -6px;
+  }
+}
+
+/*
+ * Phones. Same goal, gentler: the heading block loses its extra air and the
+ * listening bench is a little shorter, so on a 390×844 screen the play button
+ * and the waveform are both on the first screen.
+ */
+@media (max-width: 600px) {
+  #app .demo {
+    padding-top: calc(var(--header-h) + 12px);
+  }
+
+  #app .demo.demo--room {
+    padding-top: 0;
+  }
+
+  #app .demo.demo--room .shell .ch__title {
+    font-size: 30px;
+  }
+
+  #app .demo .shell .ch__kicker {
+    margin-top: 12px;
+  }
+
+  #app .demo .shell .ch__title {
+    margin-top: 8px;
+    font-size: 25px;
+  }
+
+  #app .demo .shell .ch__tagline {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  #app .demo .shell .ch__status {
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  #app .demo > .stage {
+    margin-top: 14px;
+    padding-block: 14px;
+  }
+
+  #app .demo.demo--room > .stage {
+    margin-top: 0;
+    padding-block: calc(var(--header-h) + 14px) 20px;
+  }
+
+  /* Phone: back, headline, one instruction, then the controls. The model and
+     the written notes follow the thing the visitor came here to touch. */
+  #app .demo.demo--room .stage__in {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #app .demo.demo--room .stage__head,
+  #app .demo.demo--room .stage__lead,
+  #app .demo.demo--room .stage__title {
+    display: contents;
+  }
+
+  #app .demo.demo--room .stage__head > .back {
+    order: 1;
+    align-self: flex-start;
+  }
+
+  #app .demo.demo--room .ch__title {
+    order: 2;
+  }
+
+  #app .demo.demo--room .ch__tagline {
+    order: 3;
+  }
+
+  #app .demo.demo--room .stage__how {
+    order: 4;
+  }
+
+  #app .demo.demo--room .stage__floor {
+    order: 5;
+  }
+
+  #app .demo.demo--room .stage__mine {
+    order: 6;
+  }
+
+  #app .demo.demo--room .stage__source {
+    order: 7;
+  }
+
+  #app .demo .stage .hp__canvas {
+    height: 112px;
+  }
+
+  #app .demo .stage .bench {
+    gap: 9px;
+  }
+
+  #app .demo .stage .bench .bench__wave {
+    padding-top: 4px;
+  }
+
+  #app .demo .stage .bench .bench__canvas {
+    height: 96px;
+  }
+}

@@ -1,0 +1,409 @@
+/* ---------------------------------------------------------------------------
+   Base layer — fog, ink, type and the few primitives the whole site shares.
+   No smooth-scroll hijacking, no cards, no decorative gradients.
+--------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--fog-3) var(--fog);
+  scrollbar-width: thin;
+  background: var(--fog);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--fog);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.78;
+  letter-spacing: 0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--vermilion);
+  color: var(--fog);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd,
+dt {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 4px;
+}
+
+.dark-scope :focus-visible {
+  outline-color: var(--vermilion-light);
+}
+
+/* ---------- Layout ------------------------------------------------------- */
+
+.shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.shell--narrow {
+  max-width: calc(1120px + var(--gutter) * 2);
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.dark-scope,
+.console {
+  background: var(--water);
+  color: var(--fog);
+  --ink: var(--fog);
+  --ink-2: #bcc5bc;
+  --ink-3: #8d9a91;
+  --line: var(--line-dark);
+  --line-strong: var(--line-dark-strong);
+}
+
+/* ---------- Type primitives --------------------------------------------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.9em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.eyebrow__num {
+  color: var(--vermilion);
+  letter-spacing: 0.08em;
+}
+
+.eyebrow--dark {
+  color: rgba(236, 231, 219, 0.65);
+}
+
+/* Legacy alias kept for the case-study and about layouts. */
+.label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.9em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.label__num {
+  color: var(--vermilion);
+  letter-spacing: 0.08em;
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+}
+
+.display-en {
+  font-family: var(--font-en);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+}
+
+.italic-en {
+  font-family: var(--font-en);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.lede {
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.9;
+  color: var(--ink-2);
+  letter-spacing: 0.004em;
+  text-wrap: pretty;
+}
+
+.prose {
+  font-size: 16.5px;
+  line-height: 1.95;
+  color: var(--ink-2);
+  letter-spacing: 0.006em;
+  text-wrap: pretty;
+}
+
+.prose + .prose {
+  margin-top: 1.15em;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose em {
+  font-style: normal;
+  color: var(--ink);
+  border-bottom: 1px solid var(--vermilion);
+  padding-bottom: 1px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ---------- Links and buttons ------------------------------------------- */
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 14px;
+  line-height: 1.5;
+  transition:
+    color 0.24s var(--ease),
+    border-color 0.24s var(--ease);
+}
+
+.link:hover {
+  color: var(--vermilion);
+  border-color: var(--vermilion);
+}
+
+.link svg {
+  transition: transform 0.28s var(--ease);
+}
+
+.link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.28s var(--ease),
+    color 0.28s var(--ease),
+    border-color 0.28s var(--ease);
+}
+
+.btn:hover {
+  background: var(--ink);
+  color: var(--fog);
+}
+
+.btn--accent {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: var(--fog);
+}
+
+.btn--accent:hover {
+  background: var(--vermilion-deep);
+  border-color: var(--vermilion-deep);
+}
+
+.btn--ghost {
+  border-color: var(--line-strong);
+}
+
+/* ---------- Reveal ------------------------------------------------------- */
+
+[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.85s var(--ease-out),
+    transform 0.85s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+html.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Utilities ---------------------------------------------------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--fog);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transform: translateY(-200%);
+  transition: transform 0.24s var(--ease);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.3s var(--ease);
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+/* A single, restrained paper grain. */
+.grain {
+  position: relative;
+}
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A demo page with a full-bleed dark stage (see app/dark-stage.ts) keeps the
+   fixed header light, with a dark strip once it is scrolled. */
+html[data-stage='dark'] .hdr {
+  color: #f1eee6;
+}
+
+html[data-stage='dark'] .hdr .hdr__idx {
+  color: inherit;
+}
+
+html[data-stage='dark'] .hdr.is-scrolled::before {
+  background: rgba(12, 14, 17, 0.9);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Mail must remain selectable even inside the draggable island windows. */
+a.contact-mail, a.ct__mail, a#email {
+  -webkit-user-select: text;
+  user-select: text;
+}

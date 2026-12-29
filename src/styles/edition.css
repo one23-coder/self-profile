@@ -1,0 +1,103 @@
+/* Shared palette for the index, the case studies, the demos and the long-form
+   notes. It is the same room the home page uses: one warm paper and one ink by
+   day, one dark paper and one light ink by night, with a single accent. */
+
+:root {
+  --fog: #f5f3ee;
+  --fog-2: #ebe8e0;
+  --fog-3: #dedad0;
+  --paper-card: #fffefa;
+  --ink: #14161a;
+  --ink-2: #2f3238;
+  --ink-3: #5f636b;
+  --ink-4: #7d8189;
+  --water: #14161a;
+  --water-2: #1d2027;
+  --water-3: #2a3038;
+  --water-4: #353b44;
+  --vermilion: #ff5a36;
+  --vermilion-deep: #d9431f;
+  --vermilion-light: #ff8a6b;
+  --vermilion-soft: #ffe1d8;
+  --vermilion-wash: rgba(255, 90, 54, 0.12);
+  --line: rgba(20, 22, 26, 0.14);
+  --line-strong: rgba(20, 22, 26, 0.38);
+  --line-dark: rgba(243, 241, 234, 0.16);
+  --line-dark-strong: rgba(243, 241, 234, 0.4);
+  --font-serif: var(--font-sans);
+  --font-en: 'Inter', var(--font-sans);
+  --font-display: 'Inter', var(--font-sans);
+}
+
+html[data-mode='night'] {
+  color-scheme: dark;
+  --fog: #0f1114;
+  --fog-2: #171a1e;
+  --fog-3: #23272c;
+  --paper-card: #171a1e;
+  --ink: #f3f1ea;
+  --ink-2: #d6d3cb;
+  --ink-3: #a7a49c;
+  --ink-4: #8b887f;
+  --water: #07080a;
+  --water-2: #101216;
+  --water-3: #171a1e;
+  --water-4: #23272c;
+  --vermilion: #ff6a48;
+  --vermilion-deep: #ff8a6b;
+  --vermilion-light: #ff8a6b;
+  --vermilion-soft: #3a1c14;
+  --vermilion-wash: rgba(255, 106, 72, 0.16);
+  --line: rgba(243, 241, 234, 0.16);
+  --line-strong: rgba(243, 241, 234, 0.36);
+  --line-dark: rgba(243, 241, 234, 0.14);
+  --line-dark-strong: rgba(243, 241, 234, 0.34);
+}
+
+html body .hdr:not(.hdr--paper)::before {
+  background: color-mix(in srgb, var(--fog) 94%, transparent);
+  border-bottom-color: var(--line);
+}
+
+html body .brand__zh,
+html body .wk__row-title,
+html body .cs__title,
+html body .ft__name,
+html body .display,
+html body .display-en {
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+
+html body .ft__thread {
+  background: var(--vermilion);
+  height: 4px;
+}
+
+html body .page-enter-active,
+html body .page-leave-active {
+  transition: opacity 0.18s;
+}
+
+html body .page-enter-active {
+  animation: cut-in 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cut-in {
+  from {
+    translate: 0 9px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+html body .case__progress {
+  z-index: 80;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .page-enter-active {
+    animation: none;
+  }
+}

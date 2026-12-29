@@ -1,0 +1,164 @@
+/* ---------------------------------------------------------------------------
+   INK TIDE — design tokens.
+
+   Colours are sampled from the scene paintings: fog paper, pine ink, deep
+   water and the single vermilion of the silk. Red is reserved for the current
+   moment in the story and the selected piece of work.
+--------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Pei Serif SC';
+  src: url('/fonts/pei-serif-sc.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Body Chinese uses the system UI face so the display serif is the only CJK
+   webfont on the critical path. The prepared Pei Sans subset is kept in
+   .private/fonts and can be restored if the type direction changes. */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Only the characters the site prints; scripts/build-fonts.py rebuilds it from
+   the source files when the copy gains a character. */
+@font-face {
+  font-family: 'Noto Sans SC';
+  src: url('/fonts/noto-sans-sc-subset.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/ink-tide/type/instrument-serif-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/ink-tide/type/instrument-serif-italic-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* The home page's display face: a variable grotesque with width, weight and
+   optical size axes (SIL OFL 1.1), so a letter can change shape under the
+   pointer without the layout moving. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Fog and paper */
+  --fog: #ece7db;
+  --fog-2: #e4ddcf;
+  --fog-3: #d6cebd;
+  --paper: var(--fog);
+  --paper-2: var(--fog-2);
+  --paper-3: var(--fog-3);
+  --paper-card: #f2eee4;
+
+  /* Pine ink */
+  --ink: #101817;
+  --ink-2: #33403c;
+  --ink-3: #67716b;
+  --ink-4: #8a9188;
+
+  /* Deep water */
+  --water: #031416;
+  --water-2: #07211f;
+  --water-3: #0c2b28;
+  --water-4: #143834;
+
+  /* Vermilion — the silk */
+  --vermilion: #ce3925;
+  --vermilion-deep: #a92c1a;
+  --vermilion-light: #e35a42;
+  --vermilion-soft: #f2dad2;
+  --vermilion-wash: rgba(206, 57, 37, 0.1);
+
+  /* Lines */
+  --line: rgba(16, 24, 23, 0.16);
+  --line-strong: rgba(16, 24, 23, 0.38);
+  --line-dark: rgba(236, 231, 219, 0.16);
+  --line-dark-strong: rgba(236, 231, 219, 0.4);
+
+  /* Console aliases (artifact components) */
+  --console: var(--water);
+  --console-2: var(--water-2);
+  --console-3: var(--water-3);
+  --console-line: var(--line-dark);
+  --console-line-strong: var(--line-dark-strong);
+  --console-ink: #ece7db;
+  --console-muted: #a3aca4;
+  --console-dim: #7e8a82;
+  --signal: #7ec7a7;
+  --warn: #e6a45c;
+  --danger: #e35a42;
+  --accent: var(--vermilion);
+  --accent-deep: var(--vermilion-deep);
+  --accent-soft: var(--vermilion-wash);
+  --accent-on-dark: var(--vermilion-light);
+
+  /* Type */
+  --font-serif: 'Pei Serif SC', 'Songti SC', 'STSong', 'Noto Serif SC', serif;
+  --font-sans: 'Inter', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-en: 'Instrument Serif', 'Pei Serif SC', Georgia, serif;
+  --font-display: 'Instrument Serif', 'Pei Serif SC', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-grotesk: 'Bricolage Grotesque', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* Layout */
+  --gutter: clamp(22px, 4.2vw, 68px);
+  --max: 1480px;
+  --measure: 36em;
+  --section: clamp(96px, 11vw, 168px);
+  --header-h: 76px;
+  --stage-h: 100svh;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cine: cubic-bezier(0.65, 0.05, 0.36, 1);
+
+  --radius: 2px;
+}
+
+@supports not (height: 100svh) {
+  :root {
+    --stage-h: 100vh;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --header-h: 62px;
+    --gutter: 20px;
+  }
+}
