@@ -44,7 +44,7 @@ const message = computed(() => ({
         {{ time(elapsed) }}
         <input type="range" min="0" :max="duration || 1" step="0.1" :value="elapsed" :disabled="!duration"
           :aria-label="zh ? '歌曲进度' : 'Seek'" @input="seek(($event.target as HTMLInputElement).valueAsNumber)">
-        {{ time(duration) }}
+        {{ time(Math.round(duration)) }}
       </div>
       <div class="settings">
         <WorldIcon :name="volume ? 'volume' : 'volumeOff'" />
@@ -81,7 +81,8 @@ const message = computed(() => ({
 button { color: inherit; display: grid; place-items: center; min-width: 32px; height: 34px; border-radius: 18px; }
 button:hover { background: #ffffff22; }
 button:focus-visible { outline: 2px solid #ff8865; }
-button.identity { display: flex; flex: 1; text-align: left; padding-right: 10px; white-space: nowrap; }
+button.identity span { overflow:hidden; text-overflow:ellipsis; }
+button.identity { min-width:0; display: flex; flex: 1; text-align: left; padding-right: 10px; white-space: nowrap; }
 img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 small { display: block; font-weight: 400; color: #ccc; }
 .toggle { color: #17191d; background: #fff8ee; width: 34px; }

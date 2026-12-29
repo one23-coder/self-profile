@@ -121,7 +121,8 @@ try{
   await gone('.spot')
   await click(dock('music'))
   await wait(400)
-  if(await p.$('.record-tabs button:first-child:not(:disabled)')){
+  check('six records', (await p.$$('.music-item')).length===6)
+  {
     await click('.music-play')
     await p.waitForFunction(()=>window.record?.currentTime>.3)
     await click(control('music','close'))

@@ -140,7 +140,7 @@ export const worldCopy = {
       ],
     },
     music: {
-      lede: 'Choose a record and add audio from your device. Files stay in this tab.',
+      lede: 'Music keeps playing when you close the shop.',
       play: 'Open song',
     },
     spotlight: {
@@ -261,7 +261,7 @@ export const worldCopy = {
       ],
     },
     music: {
-      lede: '选择唱片后可添加本地音频',
+      lede: '关掉唱片店也能继续听',
       play: '打开歌曲',
     },
     spotlight: {

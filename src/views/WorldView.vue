@@ -5,7 +5,7 @@ import { useLocale } from '@/app/locale'
 import { useEditionMode } from '@/app/mode'
 import { usePageTitle } from '@/app/title'
 import { unlockGuideAudio, useGuide } from '@/app/guide'
-import { albums, playlist, favourites, selectedRecord, playRecord, covers, current, activeRecord, playing, available, stepRecord, toggleRecord, expanded } from '@/app/record-player'
+import { albums, playlist, selectedRecord, playRecord, covers, current, activeRecord, playing, available, stepRecord, toggleRecord, expanded } from '@/app/record-player'
 import type { EditionMode } from '@/data/after-class'
 import { projects, roles, school, target } from '@/data/products'
 import {
@@ -254,12 +254,12 @@ const spotlightInput = ref<HTMLInputElement | null>(null)
 const shortcutsOpen = ref(false)
 
 const projectJump = ref<{index:number}>()
-const normalizeSearch = (value:string) => value.toLowerCase().replace(/[\s·\-_/&—’']+/g, '')
+const normalizeSearch = (value:string) => value.toLowerCase().replace(/[\s·\-_/&—’'()（）+.,，]+/g, '')
 const spotlightItems = computed<SpotlightItem[]>(() => {
   const c = copy.value
   const s = c.spotlight
   const query = normalizeSearch(spotlightQuery.value)
-  const records = query ? [...playlist.value,...favourites.filter(i=>!available(i))] : []
+  const records = query ? playlist.value : []
   const items: SpotlightItem[] = [
     { id: 'app-work', group: 'apps', label: s.work, icon: 'work', enters: true, run: () => openApp('work') },
     { id: 'app-about', group: 'apps', label: s.about, keywords: ['简历 实习 经历 求职 教育 resume internship',...roles.flatMap(r=>[r.company.en,r.company['zh-CN'],r.title['zh-CN'],r.title.en]),...Object.values(school),...Object.values(target)].join(' '), icon: 'about', enters: true, run: () => openApp('about') },
@@ -275,8 +275,9 @@ const spotlightItems = computed<SpotlightItem[]>(() => {
       run: () => openApp('assistant'),
     },
     ...records.map((index): SpotlightItem => ({
+      keywords: albums[index]!.searchTitle,
       id: 'song-' + index, group: 'apps', icon: 'music', label: albums[index]!.title,
-      sub: albums[index]!.source + (available(index) ? (zh.value?'　播放':' · Play') : (zh.value?'　收藏':' · Favourite')), enters: true,
+      sub: albums[index]!.source + (zh.value?'　播放':' · Play'), enters: true,
       run: () => {
         selectedRecord.value=index
         openApp('music')
@@ -1322,7 +1323,7 @@ onBeforeUnmount(() => {
               <span>{{(zh?['点照片改选山门，再选照片制作四格漫画','切换转岗档案，找出缺失的上岗材料','移动鼠标看保镖跟随，输入密码让它们闭眼']:['Select a landmark and make a comic','Compare workers and check their records','Move the cursor and try the password field'])[i]}}</span>
             </button>
             <button @click="toggleSpotlight(true)"><b>{{zh?'搜索':'Search'}}</b><span>{{zh?'搜公司、项目或歌名，回车直接打开':'Find a company, product or song'}}</span></button>
-            <button @click="closeShortcuts(); enterQuietly(); openApp('music')"><b>{{zh?'边听边逛':'Records'}}</b><span>{{zh?'选一首本地音乐，关掉唱片店也能听':'Pick a track and close the shop to keep listening'}}</span></button>
+            <button @click="closeShortcuts(); enterQuietly(); openApp('music')"><b>{{zh?'边听边逛':'Records'}}</b><span>{{zh?'点封面播放音乐，关掉唱片店也能听':'Pick a track and close the shop to keep listening'}}</span></button>
             <button @click="closeShortcuts(); toggleMode()"><b>{{night?copy.spotlight.toggleDay:copy.spotlight.toggleNight}}</b><span>{{zh?'切换岛上的光线，夜晚亮起车灯和萤火':'Switch the light to see headlamps and fireflies'}}</span></button>
           </div>
           <p class="guide-windows">{{zh?'窗口左上角依次为关闭、收起和放大　点底栏图标可重新打开':'Close, minimise or expand with the window controls. Reopen from the Dock.'}}</p>

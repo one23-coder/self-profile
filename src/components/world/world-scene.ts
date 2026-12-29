@@ -961,7 +961,7 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
 
   const spinners: { obj: Three.Object3D; axis: 'x' | 'y' | 'z'; speed: number }[] = []
 
-  /** The record-shop window: a warm interior with the eight real sleeves on two shelves. */
+  /** The record-shop window: a warm interior with six sleeves on two shelves. */
   function drawShopWindow(g: CanvasRenderingContext2D, w: number, h: number, images: (HTMLImageElement | null)[]) {
     const grad = g.createLinearGradient(0, 0, 0, h)
     grad.addColorStop(0, '#3d2c20')
@@ -970,15 +970,15 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
     g.fillRect(0, 0, w, h)
     const fallback = ['#ff7a45', '#f2d9a0', '#3f7f96', '#d95b7a', '#7fa35f', '#f0b23e', '#5d5f9c', '#e8e2d4']
     const margin = 42
-    const gap = 22
-    const size = (w - margin * 2 - gap * 3) / 4
+    const size = (h - 76) / 2
+    const gap = (w - margin * 2 - size * 3) / 2
     for (let row = 0; row < 2; row++) {
       const y = 34 + row * (size + 26)
       // shelf
       g.fillStyle = 'rgba(26,17,10,0.7)'
       g.fillRect(margin - 12, y + size + 4, w - margin * 2 + 24, 8)
-      for (let col = 0; col < 4; col++) {
-        const index = row * 4 + col
+      for (let col = 0; col < 3; col++) {
+        const index = row * 3 + col
         const x = margin + col * (size + gap)
         const image = images[index]
         g.save()
@@ -1047,24 +1047,18 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
     awning.castShadow = false
     group.add(awning)
 
-    // shop window with the real eight sleeves from the collection
+    // shop window with the six sleeves from the collection
     const windowTex = canvasTexture(768, 384, (g, w, h) => {
       drawShopWindow(g, w, h, [])
     })
-    const shopCovers: (HTMLImageElement | null)[] = covers.slice(0, 8).map(() => null)
-    let shopLoaded = 0
-    covers.slice(0, 8).forEach((url, index) => {
+    const shopCovers: (HTMLImageElement | null)[] = covers.map(() => null)
+    covers.forEach((url, index) => {
       const image = new Image()
       image.onload = () => {
         shopCovers[index] = image
-        shopLoaded += 1
-        if (shopLoaded === Math.min(8, covers.length)) {
-          drawShopWindow(windowTex.g, 768, 384, shopCovers)
-          windowTex.texture.needsUpdate = true
-        }
-      }
-      image.onerror = () => {
-        shopLoaded += 1
+        drawShopWindow(windowTex.g, 768, 384, shopCovers)
+        windowTex.texture.needsUpdate = true
+        needsRender = true
       }
       image.src = url
     })

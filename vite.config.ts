@@ -1,36 +1,11 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { handle } from './api/assistant.ts'
 import { defineConfig, loadEnv, type PreviewServer, type ViteDevServer } from 'vite'
-import sirv from 'sirv'
 import vue from '@vitejs/plugin-vue'
-
-// Local preview only. Never include personal recordings or their paths in dist.
-function localRecords(server: ViteDevServer | PreviewServer) {
-  const root = fileURLToPath(new URL('../.portfolio-music/', import.meta.url))
-  const manifest = join(root, 'library.json')
-  if (!existsSync(manifest)) return
-  const tracks = JSON.parse(readFileSync(manifest, 'utf8')) as { file: string; cover: string }[]
-  const files = new Set(['library.json', ...tracks.flatMap(t => [t.file, t.cover])])
-  const serve = sirv(root, { dev: true, extensions: [] })
-  server.middlewares.use('/__records', (req, res) => {
-    const host = req.headers.host ?? ''
-    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')
-    const site = req.headers['sec-fetch-site']
-    const name = req.url?.slice(1) ?? ''
-    if (!local || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
-      || (site && site !== 'same-origin' && site !== 'none')
-      || !/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$/.test(name) || !files.has(name)) {
-      res.writeHead(404).end()
-      return
-    }
-    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
-    res.setHeader('Cache-Control', 'private, no-store')
-    serve(req, res)
-  })
-}
+import { albums, audioPath, sleevePath } from './src/data/after-class.ts'
 
 function assistant(server: ViteDevServer | PreviewServer) {
   const key = loadEnv(server.config.mode, server.config.root, 'DEEPSEEK_API_KEY').DEEPSEEK_API_KEY
@@ -40,6 +15,7 @@ function assistant(server: ViteDevServer | PreviewServer) {
 // Ship only public assets used by the island. Keep archived demos in source.
 const root = fileURLToPath(new URL('./public/', import.meta.url))
 const publicFiles = [
+  ...albums.flatMap(({id}) => [audioPath(id), sleevePath(id)]),
   'favicon.svg', 'ink-tide/type/OFL.txt', 'images/photo/portrait-cutout.webp', 'images/onephoto/product-roi.jpg',
   'ink-tide/01-lake.webp', 'ink-tide/02-boat.webp', 'ink-tide/03-below.webp',
   ...['fonts', 'ink-tide/type'].flatMap(dir => readdirSync(join(root,dir))
@@ -66,7 +42,7 @@ export default defineConfig({
         this.emitFile({type:'asset',fileName,source:readFileSync(join(root,fileName))})
       }
     },
-  }, { name:'portfolio-assistant', configureServer:assistant, configurePreviewServer:assistant }, { name: 'local-records', configureServer: localRecords, configurePreviewServer: localRecords }],
+  }, { name:'portfolio-assistant', configureServer:assistant, configurePreviewServer:assistant }],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

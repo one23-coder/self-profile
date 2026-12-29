@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { albums, covers, selectedRecord as cover, available, isPlaying, toggleRecord, chooseRecord, pickFiles, playlist, favourites } from '@/app/record-player'
+import { computed } from 'vue'
+import { albums, covers, selectedRecord as cover, isPlaying, toggleRecord, chooseRecord, pickFiles, playlist, stepRecord, duration, elapsed, seek } from '@/app/record-player'
 import { useEmailCopy } from '@/app/copy-email'
 import { worldText, type WorldAppId } from '@/data/world'
 import { awards, roles, school, target, email } from '@/data/products'
@@ -13,17 +13,7 @@ const copy = computed(() => worldText(props.zh))
 const lang = computed(() => props.zh ? 'zh-CN' : 'en')
 const { mail, label: copyLabel, copyEmail } = useEmailCopy()
 const album = computed(() => albums[cover.value]!)
-const libraryTab = ref<'playable' | 'collection'>(available(cover.value) ? 'playable' : 'collection')
-const shelf = computed(() => libraryTab.value === 'playable' ? playlist.value : favourites)
-watch([cover, () => available(cover.value)], ([, ready]) => {
-  libraryTab.value = ready ? 'playable' : 'collection'
-})
-
-function switchShelf(tab: 'playable' | 'collection') {
-  libraryTab.value = tab
-  if (!shelf.value.includes(cover.value)) cover.value = shelf.value[0]!
-}
-
+const time = (s:number) => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 </script>
 
 <template>
@@ -52,42 +42,47 @@ function switchShelf(tab: 'playable' | 'collection') {
   <!-- MUSIC -->
   <div v-else-if="app === 'music'" class="app app-music">
     <div class="music-top">
-      <div>
-        <p class="app-eyebrow">{{ copy.labels.collectionKicker }}　{{ album.no }}</p>
-        <h2>{{ album.title }}</h2>
-        <p class="music-sub">{{ album.source }}　{{ album.mood }}</p>
+      <div class="track-info">
+        <h2 :title="album.title">{{ album.title }}</h2>
+        <p class="music-sub">{{ album.source }}</p>
       </div>
-      <button type="button" class="app-btn music-play" :aria-pressed="isPlaying(cover)" @click="toggleRecord(cover)">
-        <WorldIcon v-if="available(cover)" :name="isPlaying(cover) ? 'pause' : 'play'" />
-        {{ available(cover) ? (isPlaying(cover) ? copy.island.pause : copy.island.play) : (zh ? '选本地音频' : 'Choose audio') }}
-      </button>
+      <div class="music-controls">
+        <button type="button" :aria-label="copy.island.prev" @click="stepRecord(-1)"><WorldIcon name="prev"/></button>
+        <button type="button" class="music-play" :aria-label="isPlaying(cover) ? copy.island.pause : copy.island.play"
+          :aria-pressed="isPlaying(cover)" @click="toggleRecord(cover)">
+          <WorldIcon :name="isPlaying(cover) ? 'pause' : 'play'"/>
+        </button>
+        <button type="button" :aria-label="copy.island.next" @click="stepRecord(1)"><WorldIcon name="next"/></button>
+      </div>
     </div>
-    <div class="record-tabs">
-      <button type="button" :disabled="!playlist.length" :aria-pressed="libraryTab === 'playable'" @click="switchShelf('playable')">
-        {{ zh ? '可播放' : 'Ready' }} · {{ playlist.length }}
-      </button>
-      <button type="button" :aria-pressed="libraryTab === 'collection'" @click="switchShelf('collection')">
-        {{ zh ? '收藏' : 'Favourites' }} · {{ favourites.length }}
-      </button>
-      <button type="button" @click="pickFiles(cover)">{{ zh ? '＋ 添加音频' : '+ Add audio' }}</button>
+    <div class="song-progress">
+      <span>{{time(elapsed)}}</span>
+      <input type="range" :aria-label="zh?'歌曲进度':'Seek'" min="0" :max="duration || 1" step="0.1"
+        :value="elapsed" :disabled="!duration" @input="seek(($event.target as HTMLInputElement).valueAsNumber)">
+      <span>{{duration ? time(Math.round(duration)) : album.length || '–:––'}}</span>
     </div>
-    <p class="music-lede">{{ libraryTab === 'playable' ?
-      (zh ? '关闭唱片店后音乐会继续播放' : 'Pick a cover to play. Music continues when you close the shop.') : copy.music.lede }}</p>
-    <ul class="music-shelf" :class="{ 'music-shelf--pair': shelf.length <= 2 }" :aria-label="copy.labels.collectionName">
-      <li v-for="i in shelf" :key="albums[i]!.id">
+    <ul class="music-shelf" :aria-label="copy.labels.collectionName">
+      <li v-for="i in playlist" :key="albums[i]!.id">
         <button type="button" class="music-item"
-          :class="{ 'is-on': i === cover }"
-          :aria-current="i === cover"
+          :class="{ 'is-on': i === cover, 'is-playing':isPlaying(i) }"
+          :aria-current="i === cover" :aria-pressed="isPlaying(i)"
           :aria-label="albums[i]!.title + ' · ' + albums[i]!.source"
+          :title="albums[i]!.searchTitle ?? albums[i]!.title"
           @click="chooseRecord(i)">
-          <img :src="covers[i]" alt="" draggable="false">
-          <span class="music-item__no">{{ isPlaying(i) ? (zh ? '播放中' : 'Playing') : albums[i]!.no }}</span>
+          <span class="sleeve">
+            <i class="record-disc" aria-hidden="true"></i>
+            <img :src="covers[i]" alt="" draggable="false">
+            <span class="sleeve-control"><WorldIcon :name="isPlaying(i)?'pause':'play'"/></span>
+          </span>
           <span class="music-item__title">{{ albums[i]!.title }}</span>
           <small>{{ albums[i]!.source }}</small>
         </button>
       </li>
     </ul>
-
+    <div class="music-foot">
+      <span>{{copy.music.lede}}</span>
+      <button type="button" @click="pickFiles(cover)">{{ zh ? '＋ 添加音频' : '+ Add audio' }}</button>
+    </div>
   </div>
 
   <!-- ASSISTANT -->

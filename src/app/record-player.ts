@@ -1,6 +1,6 @@
 import { computed, reactive, ref, shallowReactive } from 'vue'
 import { covers as artwork } from './covers'
-import { albums as collection, defaultRecord } from '@/data/after-class'
+import { albums as collection, audioPath, defaultRecord } from '@/data/after-class'
 import { claimAudio, registerAudio, releaseAudio } from './audio-bus'
 
 // This instance lives outside RouterView. Views can change without restarting the song.
@@ -8,19 +8,11 @@ const player = new Audio()
 player.preload = 'none'
 player.volume = 0.55
 
-const library = import.meta.glob<string>('../assets/music/*.{mp3,m4a,aac,ogg,flac,wav}', {
-  eager: true, query: '?url', import: 'default',
-})
 export const albums = shallowReactive([...collection])
 export const covers = shallowReactive([...artwork])
-const sources = reactive(new Map<number, string>())
+const sources = reactive(new Map(collection.map((record,i) => [i,'/' + audioPath(record.id)] as const)))
 const originalUrls = new Map<number, string>()
-for (const [file, url] of Object.entries(library)) {
-  const index = albums.findIndex(a => file.split('/').pop()?.split('.')[0] === a.no)
-  if (index >= 0) sources.set(index, url)
-}
-
-export const selectedRecord = ref(sources.has(defaultRecord) ? defaultRecord : (Array.from(sources.keys())[0] ?? defaultRecord))
+export const selectedRecord = ref(defaultRecord)
 export const activeRecord = ref<number | null>(null)
 export const playing = ref(false)
 export const elapsed = ref(0)
@@ -29,36 +21,13 @@ export const volume = ref(player.volume)
 export const expanded = ref(false)
 export const picker = ref<HTMLInputElement>()
 export const notice = ref<'decode' | 'retry' | 'blocked' | 'unmatched' | 'partial' | ''>('')
-export const playlist = computed(() => albums.map((_, i) => i).filter(i => sources.has(i)))
 export const favourites = collection.map((_, i) => i)
+export const playlist = computed(() => albums.map((_, i) => i).filter(i => sources.has(i)))
 export const available = (index: number) => sources.has(index)
 export const isPlaying = (index: number) => playing.value && activeRecord.value === index
 export const current = computed(() => activeRecord.value ?? selectedRecord.value)
 let request = 0
 let wanted = defaultRecord
-
-async function loadLocalRecords() {
-  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return
-  try {
-    const response = await fetch('/__records/library.json')
-    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
-    const rows: { title: string; artist: string; album: string; file: string; cover: string }[] = await response.json()
-    for (const row of rows) {
-      const index = albums.length
-      const template = collection[index % collection.length]!
-      covers.push('/__records/' + encodeURIComponent(row.cover))
-      albums.push({ ...template, id: 'local-' + index, no: String(index + 1).padStart(2, '0'),
-        title: row.title, source: row.artist, mood: row.album })
-      sources.set(index, '/__records/' + encodeURIComponent(row.file))
-    }
-    if (activeRecord.value === null && !available(selectedRecord.value) && playlist.value.length) {
-      selectedRecord.value = playlist.value[0]!
-    }
-  } catch {
-    // The public version has no private media directory.
-  }
-}
-void loadLocalRecords()
 
 export function pickFiles(index = selectedRecord.value) {
   wanted = index
@@ -81,12 +50,13 @@ export function importFiles() {
       covers.push(artwork[index % artwork.length]!)
       albums.push({ ...collection[index % collection.length]!, id: 'import-' + index,
         no: String(index + 1).padStart(2, '0'), title: title.join(' - ') || stem,
-        source: title.length ? artist! : 'Local', mood: '' })
+        source: title.length ? artist! : 'Local', mood: '', length: undefined, searchTitle: undefined })
     }
     if (activeRecord.value === index) stopRecord()
     const old = sources.get(index)
     if (old?.startsWith('blob:')) URL.revokeObjectURL(old)
     else if (old) originalUrls.set(index, old)
+    albums[index] = { ...albums[index]!, length: undefined }
     sources.set(index, URL.createObjectURL(file))
     added.add(index)
   }
@@ -126,7 +96,10 @@ function discardInvalidRecord() {
   }
   URL.revokeObjectURL(badUrl)
   const restore = originalUrls.get(index)
-  if (restore) sources.set(index, restore)
+  if (restore) {
+    sources.set(index, restore)
+    if (collection[index]) albums[index]=collection[index]!
+  }
   else sources.delete(index)
   originalUrls.delete(index)
   notice.value = 'decode'

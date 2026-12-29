@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-执行 `npm run build` 进行类型检查并构建到 `dist`，再用 `npm run preview` 预览。浏览器可选择本地音频，在当前标签页内播放。仓库不包含歌曲文件。
+执行 `npm run build` 进行类型检查并构建到 `dist`，再用 `npm run preview` 预览。唱片店播放六首站内 MP3，文件位于 `public/audio/music/playback`，对应封面位于 `public/audio/music/covers`。Vite 只复制歌单列出的文件。访客添加的音频只在当前标签页播放。
+
+《time machine》的封面来自音频内嵌图片，其余封面按 Apple Music 的发行版本匹配，包括[刻在我心底的名字](https://music.apple.com/tw/album/1528149434)、[年少有为](https://music.apple.com/tw/album/1411387580)、[薛之谦](https://music.apple.com/tw/album/1789061389)、[鱼仔](https://music.apple.com/tw/album/1238558199) 和[浴室 (2019 Reprise)](https://music.apple.com/tw/album/1482252439)。
 
 ## Cloudflare Pages
 
@@ -32,7 +34,8 @@ Pages 会从仓库根目录的 `functions/api/assistant.ts` 部署助手接口�
 ```sh
 node scripts/test-api.mjs
 node scripts/test-interactions.mjs
+node scripts/test-records.mjs
 npm run test:share
 ```
 
-后两项需要先构建项目并在本机安装 Chrome，可用环境变量 `CHROME_PATH` 指定浏览器路径。
+后三项需要先构建项目并在本机安装 Chrome，可用环境变量 `CHROME_PATH` 指定浏览器路径。

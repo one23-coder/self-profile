@@ -61,6 +61,13 @@ releases/
 /*.html
 !/index.html
 *.mp3
+# Only the six approved web renditions are public. Never add source files.
+!/public/audio/music/playback/your-name.mp3
+!/public/audio/music/playback/young.mp3
+!/public/audio/music/playback/snow.mp3
+!/public/audio/music/playback/fish.mp3
+!/public/audio/music/playback/bathroom.mp3
+!/public/audio/music/playback/time-machine.mp3
 *.wav
 *.m4a
 *.flac
