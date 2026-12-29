@@ -29,7 +29,7 @@ export default defineConfig({
     name:'island-assets', apply:'build',
     generateBundle(){
       this.emitFile({type:'asset',fileName:'_routes.json',source:JSON.stringify({
-        version:1, include:['/api/assistant'], exclude:[]
+        version:1, include:['/api/assistant','/audio/music/playback/*'], exclude:[]
       })})
       if (process.env.ISLAND_FILE_LIST === '1') {
         for (const id of this.getModuleIds()) {

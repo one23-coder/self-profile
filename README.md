@@ -28,6 +28,7 @@ npm run dev
 | Vite 本地接口和 Pages 生产接口 | `api/assistant.ts`、`functions/api/assistant.ts` |
 | 场景与加载回退 | `src/components/world/WorldStage.vue`、`world-scene.ts`、`src/assets/interaction/island-preview.webp` |
 | 音频播放和曲目 | `src/app/record-player.ts`、`src/data/after-class.ts` |
+| Pages 音频分段响应 | `functions/audio/music/playback/[track].ts`、`scripts/test-audio-range.mjs` |
 
 本地和线上接口都调用同一份主题分类逻辑。修改接口时同时验证两个入口。构建只复制 `vite.config.ts` 列出的公开资源。依赖、备份、测试截图和构建产物留在本机。
 
