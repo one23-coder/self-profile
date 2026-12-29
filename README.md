@@ -1,5 +1,7 @@
 # 裴家祥的产品作品集
 
+[访问作品集](https://jason-self-profile.pages.dev/#/home)
+
 Vue 3、Three.js 和 Vite 构建的小岛作品集。作品馆提供 OnePhoto 途见、SafeOnboard 安途和反诈助手的交互演示与原界面截图。演示使用示例数据。
 
 ## 本地运行
@@ -33,6 +35,8 @@ npm run dev
 本地和线上接口都调用同一份主题分类逻辑。修改接口时同时验证两个入口。构建只复制 `vite.config.ts` 列出的公开资源。依赖、备份、测试截图和构建产物留在本机。
 
 ## Cloudflare Pages
+
+生产项目为 `jason-self-profile`，跟随 `main` 分支自动部署。旧项目 `self-profile` 保留对已分享链接的支持。构建时通过 `CF_PAGES_URL` 识别旧域名 `self-profile-ddh.pages.dev`，仅为旧站首页生成 302 跳转。浏览器会保留链接中以 `#` 开头的页面位置。
 
 在 Workers & Pages 中创建 Pages 项目并[连接 GitHub](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/)。选择 `one23-coder/self-profile`，生产分支为 `main`，根目录保留默认值。
 

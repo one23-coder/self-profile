@@ -28,6 +28,11 @@ export default defineConfig({
   plugins: [vue(), {
     name:'island-assets', apply:'build',
     generateBundle(){
+      // Both Pages projects build main. Only the former site's entry point redirects.
+      const pagesURL = process.env.CF_PAGES_URL
+      if (pagesURL && /(^|\.)self-profile-ddh\.pages\.dev$/.test(new URL(pagesURL).hostname)) {
+        this.emitFile({type:'asset', fileName:'_redirects', source:'/ https://jason-self-profile.pages.dev/ 302\n'})
+      }
       this.emitFile({type:'asset',fileName:'_routes.json',source:JSON.stringify({
         version:1, include:['/api/assistant','/audio/music/playback/*'], exclude:[]
       })})
