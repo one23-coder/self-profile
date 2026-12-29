@@ -6,8 +6,6 @@ const props = defineProps<{
   title: string
   icon: 'work' | 'about' | 'music' | 'contact' | 'assistant' | 'page'
   appId: string
-  startX: number
-  startY: number
   startW: number
   startH: number
   zIndex: number
@@ -17,14 +15,15 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  focus: []
   close: []
   minimize: []
 }>()
 
 const el = ref<HTMLElement | null>(null)
-const x = ref(props.startX)
-const y = ref(props.startY)
+const x = ref(0)
+const y = ref(0)
+let preferredWidth = props.startW
+let preferredHeight = props.startH
 const w = ref(props.startW)
 const h = ref(props.startH)
 const maximized = ref(false)
@@ -36,7 +35,7 @@ let revision = 0
 
 const style = computed(() => {
   if (maximized.value) {
-    return { left: '12px', top: '46px', width: 'calc(100vw - 24px)', height: 'calc(100dvh - 136px)', zIndex: props.zIndex }
+    return { left: '12px', top: '46px', width: 'calc(100vw - 24px)', height: 'calc(100dvh - 142px)', zIndex: props.zIndex }
   }
   return { left: `${x.value}px`, top: `${y.value}px`, width: `${w.value}px`, height: `${h.value}px`, zIndex: props.zIndex }
 })
@@ -99,14 +98,13 @@ async function setMinimized(min: boolean, first = false) {
 function clampToViewport() {
   cancelMotion()
   if (props.minimized) hidden.value = true
-  if (compact()) { maximized.value = false; return }
-  if (maximized.value) return
+  if (compact()) maximized.value = false
   const vw = window.innerWidth
   const vh = window.innerHeight
-  w.value = Math.max(360, Math.min(w.value, vw - 24))
-  h.value = Math.max(280, Math.min(h.value, vh - 46 - 90))
-  x.value = Math.max(12, Math.min(x.value, vw - w.value - 12))
-  y.value = Math.max(46, Math.min(y.value, vh - h.value - 90))
+  w.value = Math.min(preferredWidth, vw - 28)
+  h.value = Math.min(preferredHeight, vh - 142)
+  x.value = Math.round((vw - w.value) / 2)
+  y.value = Math.round(46 + (vh - 142 - h.value) / 2)
 }
 
 function focusWindow() {
@@ -139,6 +137,7 @@ onMounted(() => {
   if (!props.minimized) void setMinimized(false,true)
   window.addEventListener('keydown', onWindowKey)
   window.addEventListener('resize', clampToViewport)
+  window.visualViewport?.addEventListener('resize', clampToViewport)
 })
 
 watch(() => props.minimized, min => { void setMinimized(min) })
@@ -154,6 +153,7 @@ onBeforeUnmount(() => {
   cancelMotion()
   window.removeEventListener('keydown', onWindowKey)
   window.removeEventListener('resize', clampToViewport)
+  window.visualViewport?.removeEventListener('resize', clampToViewport)
 })
 
 /* ---------------- Drag ---------------- */
@@ -161,7 +161,6 @@ onBeforeUnmount(() => {
 let drag: { id: number; ox: number; oy: number } | null = null
 
 function onBarDown(e: PointerEvent) {
-  emit('focus')
   if (e.button !== 0 || maximized.value || compact() || props.minimized) return
   const target = e.target as HTMLElement
   if (target.closest('button, a, input, textarea, select')) return
@@ -192,7 +191,6 @@ function onResizeDown(e: PointerEvent) {
   if (e.button !== 0 || maximized.value || compact() || props.minimized) return
   cancelMotion()
   sizing = { id: e.pointerId, sx: e.clientX, sy: e.clientY, sw: w.value, sh: h.value }
-  emit('focus')
   ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   e.preventDefault()
 }
@@ -206,7 +204,10 @@ function onResizeMove(e: PointerEvent) {
 }
 
 function onResizeUp(e: PointerEvent) {
-  if (sizing?.id === e.pointerId) sizing = null
+  if (sizing?.id !== e.pointerId) return
+  preferredWidth = w.value
+  preferredHeight = h.value
+  sizing = null
 }
 
 /* ---------------- Window buttons ---------------- */
@@ -218,8 +219,6 @@ async function toggleMax() {
   const opacity = Number(getComputedStyle(node).opacity)
   cancelMotion()
   maximized.value = !maximized.value
-  if (!maximized.value) clampToViewport()
-  emit('focus')
   const token = revision
   await nextTick()
   if (token !== revision || props.minimized) return
@@ -256,7 +255,6 @@ function onClose() {
     }"
     :style="style"
     :data-app="appId"
-    @pointerdown="emit('focus')"
   >
     <header
       class="win__bar"

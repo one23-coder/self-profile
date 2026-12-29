@@ -27,6 +27,11 @@ function show(i: number) {
   if (!frame.value.mobile) mobile.value = false
   nextTick(() => viewer.value?.querySelector('.view-pan')?.scrollTo(0,0))
 }
+function focusDemo() {
+  const tabs=root.value?.querySelector<HTMLElement>('.phases')
+  tabs?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true})
+  tabs?.scrollIntoView({block:'start'})
+}
 function changeStep(i:number) {
   show(i)
   nextTick(()=>{
@@ -46,7 +51,9 @@ watch(item, () => {
   mobile.value = false
   root.value?.closest('.win__body')?.scrollTo(0,0)
 })
-watch(()=>props.jump,jump=>{ if (jump) show(jump.index) },{immediate:true})
+watch(()=>props.jump,jump=>{
+  if (jump) { show(jump.index); nextTick(focusDemo) }
+},{immediate:true})
 </script>
 
 <template>
@@ -60,10 +67,21 @@ watch(()=>props.jump,jump=>{ if (jump) show(jump.index) },{immediate:true})
     <div class="product-body">
       <div class="intro">
         <h2>{{ item.category[lang] }}</h2>
-        <span>{{ item.role[lang] }}</span>
+        <span class="role"><b>{{zh?'职责':'Role'}}</b>{{item.role[lang]}}</span>
       </div>
       <p class="summary">{{ item.summary[lang] }}</p>
-      <div class="phases">
+      <dl class="overview">
+        <div><dt>{{zh?'关键决策':'Key decision'}}</dt><dd>{{item.decision[lang]}}</dd></div>
+        <div><dt>{{zh?'验证与发现':'Validation'}}</dt><dd>{{item.validation[lang]}}</dd></div>
+      </dl>
+      <div class="demo-heading">
+        <button type="button" @click="focusDemo">{{zh?'体验演示':'Try the demo'}} ↓</button>
+        <div class="caption">
+          <span>{{zh?'示例数据':'Sample data'}}</span>
+          <button class="large" @click="enlarge()">{{zh?'查看原界面':'Original screen'}} ↗</button>
+        </div>
+      </div>
+      <div class="phases" role="group" :aria-label="zh?'演示步骤':'Demo steps'">
         <button v-for="(step,i) in item.steps" :key="i" :aria-pressed="pos===i" @click="changeStep(i)"><i>0{{ i+1 }}</i>{{ step.tab[lang] }}</button>
       </div>
       <section class="exhibit" :key="item.id">
@@ -72,10 +90,6 @@ watch(()=>props.jump,jump=>{ if (jump) show(jump.index) },{immediate:true})
             <PhotoDemo v-if="item.id==='onephoto'" :step="pos" @go="changeStep"/>
             <SafeDemo v-else-if="item.id==='manufacturing'" :step="pos" @go="changeStep"/>
             <FraudDemo v-else :step="pos" @go="changeStep"/>
-          </div>
-          <div class="caption">
-            <span>{{zh?'交互演示　示例数据':'Interactive demo · Sample data'}}</span>
-            <button class="large" @click="enlarge()">{{zh?'查看原界面':'Original screen'}} <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7V2h5m2 0h5v5M2 9v5h5m2 0h5V9"/></svg></button>
           </div>
           <details v-if="item.id==='onephoto'" class="attribution">
             <summary>{{zh?'照片来源':'Photo credits'}}</summary>
@@ -175,12 +189,12 @@ dialog::backdrop{background:#0d131aec;backdrop-filter:blur(10px)}
 .view-pan{display:flex;overflow:auto;height:calc(100dvh - 92px);padding:0 2vw 3vh;overscroll-behavior:contain}
 .view-pan img{margin:auto;max-width:100%;max-height:100%;flex:none;cursor:zoom-in;border-radius:5px}
 .view-pan.full img{max-width:none;max-height:none;min-width:min(1000px,140vw);cursor:zoom-out}
-@container(max-width:720px){
+@container(max-width:940px){
  .product-nav button{gap:6px;padding:13px 3px}
  .product-nav svg{width:24px}
  .product-nav strong{font-size:14px}
  .product-nav small,.phases i{display:none}
- .exhibit{display:block}
+ .exhibit{display:flex;flex-direction:column;gap:18px}.product-figure,.insight{width:100%}
  .intro{gap:5px}.intro span{font-size:12px}
  .summary,.insight p{font-size:14px;line-height:1.7}
  .insight{padding-top:10px}.insight h3{font-size:20px}
@@ -196,7 +210,7 @@ dialog::backdrop{background:#0d131aec;backdrop-filter:blur(10px)}
  .intro h2{font-size:clamp(18px,5.7cqw,22px)}.phases button{font-size:clamp(11px,3.6cqw,14px)}
  .view-tools{font-size:12px;gap:4px}.view-tools button{padding:7px}.view-tools span{margin:0}
 }
-@container project-window (width > 720px) and (height < 760px) {
+@container project-window (width > 940px) and (height < 760px) {
  .product-nav button{padding:9px 4px}
  .product-nav svg{width:27px}
  .product-body{padding:clamp(12px,2.7cqh,21px) 3cqw;max-width:1120px}
@@ -211,7 +225,7 @@ dialog::backdrop{background:#0d131aec;backdrop-filter:blur(10px)}
  .insight h4,.next{margin-top:12px}
  .stage :deep(.try){min-height:clamp(248px,49cqw,335px)}
 }
-@container project-window (width > 720px) and (height < 610px) {
+@container project-window (width > 940px) and (height < 610px) {
  .stage :deep(.try){min-height:255px}
  .caption{padding-top:0}
  .caption button{padding:5px 0}
@@ -232,11 +246,54 @@ dialog::backdrop{background:#0d131aec;backdrop-filter:blur(10px)}
 .product-nav button:is(:hover,[aria-pressed=true]) img{opacity:1;transform:scale(1.08)}
 .product-nav i{font:600 11px/1.6 monospace;color:var(--light);letter-spacing:.1em}
 .product-nav strong{text-shadow:0 1px 6px #080e1a}
-@container project-window (width > 720px) and (height < 760px){.product-nav button,.product-nav button:hover,.product-nav button[aria-pressed=true]{height:54px}}
+@container project-window (width > 940px) and (height < 760px){.product-nav button,.product-nav button:hover,.product-nav button[aria-pressed=true]{height:54px}}
 @container(max-width:570px){
 .product-nav button,.product-nav button:hover,.product-nav button[aria-pressed=true]{align-items:flex-start;text-align:left;padding:0 7%;justify-content:center}
 .product-nav button::before{background:linear-gradient(25deg,var(--base) 8%,#08142ca8 60%,transparent)}
 .product-nav strong{font-size:clamp(10px,3.2cqw,14px);line-height:1.22}
 .product-nav img{width:100%}}
 @media(prefers-reduced-motion:no-preference){.exhibit{animation:lift .34s ease-out}@keyframes lift{from{opacity:.35;transform:translateY(7px)}}}
+
+.intro .role{font-size:15px;line-height:1.6;color:var(--wp-ink-2)}
+.role b{font-size:14px;color:var(--tint);margin-right:10px}
+.product-body .summary,.insight p{font-size:16px;line-height:1.7}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin:16px 0 20px;border-block:1px solid var(--wp-rule);padding:16px 0}
+.overview dt,.insight h4{font-size:15px;line-height:1.6;color:var(--tint);font-weight:700}
+.overview dd{margin:5px 0 0;font-size:16px;line-height:1.65;color:var(--wp-ink-2);text-wrap:pretty}
+.demo-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.demo-heading>button,.caption .large{border-radius:10px;padding:10px 15px;min-height:40px;font-weight:650;font-size:15px;cursor:pointer}
+.demo-heading>button{color:var(--wp-paper);background:var(--wp-ink)}
+.caption{padding:0;gap:12px;font-size:14px;color:var(--wp-ink-2)}
+.caption .large{background:var(--wash);color:var(--tint)}
+.caption .large:hover,.demo-heading>button:hover{box-shadow:inset 0 0 0 2px currentColor}
+.product-body .phases{margin:10px 0 16px;gap:8px;scroll-margin-top:10px}
+.product-body .phases button{flex:1;min-height:44px;padding:10px 6px;font-size:16px;line-height:1.4;border-radius:9px 9px 0 0}
+.phases button[aria-pressed=true]{background:var(--wash);font-weight:700}
+.phases i{font-size:13px;opacity:1}
+.product-nav button:focus-visible{outline:3px solid white;outline-offset:-5px}
+.attribution summary,.next{font-size:14px;min-height:36px;line-height:1.5;padding-block:8px}
+.stage :deep(.try small){font-size:clamp(13px,2.2cqw,15px)}
+@container(max-width:940px){
+ .intro{display:block}
+ .intro .role{display:block;margin-top:6px}
+ .product-body{padding:20px 4cqw 35px}
+ .product-body .phases i{display:inline}
+ .insight{padding:0}
+}
+@container(max-width:625px){
+ .overview{grid-template-columns:1fr;gap:14px;margin:14px 0;padding:12px 0}
+ .overview dd,.product-body .summary,.insight p{font-size:15px}
+ .product-body .phases i{display:none}
+ .product-body .phases button{font-size:14px;padding:9px 2px}
+ .product-body .phases{gap:3px}
+ .demo-heading>button,.caption .large{font-size:14px;padding:8px 10px}
+ .caption{gap:8px;font-size:13px}
+}
+@container(max-width:390px){
+ .demo-heading{align-items:stretch}
+ .demo-heading>button{width:100%}
+ .demo-heading .caption{width:100%;justify-content:space-between}
+ .product-body .phases{display:grid;grid-template-columns:1fr 1fr}
+ .product-body .phases button{border-radius:8px}
+}
 </style>

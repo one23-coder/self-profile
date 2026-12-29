@@ -3,6 +3,7 @@ type Text = ReturnType<typeof t>
 type Frame = { tab: Text; title: Text; problem: Text; decision: Text; src: string; source: Text; mobile?: string }
 export interface Product {
   id: string; index: string; shortTitle: Text; category: Text; role: Text; summary: Text
+  decision: Text; validation: Text
   steps: Frame[]
 }
 const demo = t('产品截图　演示数据', 'Product screen with sample data')
@@ -11,12 +12,14 @@ const web = t('Web 实机截图', 'Web screenshot')
 export const projects: Product[] = [
   {
     id: 'onephoto', index: '01', shortTitle: t('OnePhoto 途见', 'OnePhoto'), category: t('AI 文旅助手','AI travel companion'),
-    role: t('个人项目　独立设计与开发', 'Solo design and development'),
-    summary: t('游客用照片识别古迹，沿途听讲解，回家后把手账做成四格漫画','Visitors identify landmarks, listen to stories and turn travel notes into comics.'),
+    role: t('独立设计与开发 Web 端和微信小程序', 'Solo designer and developer · Web and WeChat'),
+    summary: t('游客拍下古迹后，怎样让讲解对准想看的建筑？','Visitors photograph a landmark for a guide, but the system can pick the wrong subject.'),
+    decision: t('默认识别整张照片，选错时再让游客框选或按名称查找，减少手动操作','Start with the whole photo. Visitors only need to select a region or search by name if the first result misses the target.'),
+    validation: t('实测中系统选中了前景的石狮。游客可以在原图改选山门，无需重拍','A field test selected the foreground lion instead of the gate. The correction flow lets visitors select the gate in the same photo.'),
     steps: [
       { tab:t('拍照识别','Identify'), title:t('先确认游客想看的建筑','Let visitors choose the landmark'),
-        problem:t('实测中系统选中了前景的石狮，漏掉了游客想了解的山门','In testing, the automatic crop picked a stone lion in front of the gate the visitor wanted to identify.'),
-        decision:t('默认识别整张照片，选错时可直接框选目标或按名称查找','Start with the full photo. Visitors can redraw the selection or search by name without retaking the shot.'),
+        problem:t('照片里同时有石狮和山门，自动识别只能猜测游客在看哪一处','In testing, the automatic crop picked a stone lion in front of the gate the visitor wanted to identify.'),
+        decision:t('把选区叠在原图上，游客可以先看清识别对象，再决定是否切换','Start with the full photo. Visitors can redraw the selection or search by name without retaking the shot.'),
         src:'/images/onephoto/product-roi.jpg', source:web },
       { tab:t('沿途讲解','Guide'), title:t('走到哪一站就听哪一段','Match the story to the stop'),
         problem:t('游客可能绕路或跳过一站，原定行程和眼前的景点会错位','People skip stops or take detours, so the planned route can fall out of sync.'),
@@ -34,8 +37,10 @@ export const projects: Product[] = [
   },
   {
     id:'manufacturing', index:'02', shortTitle:t('SafeOnboard 安途','SafeOnboard'), category:t('制造业上岗审核与合规补训','Job readiness'),
-    role:t('审核流程与评测','Review workflow and evaluation'),
-    summary:t('装配工转岗做焊接时，哪些证件要补交，哪些内容要重新学？','Reviewers check job eligibility. Employees see missing evidence and training needs.'),
+    role:t('参与审核流程梳理与补训材料评测','Review workflow and training evaluation'),
+    summary:t('装配工转岗焊接，审核人需要判断原有证件和培训能否满足新岗位要求','Reviewers need to know which credentials and training still apply when an assembler moves to welding.'),
+    decision:t('把知识点覆盖和岗位匹配分开评测，审核人回查制度条款后决定是否发布','Separate topic coverage from job fit and keep the relevant rules available to reviewers.'),
+    validation:t('焊接岗预评测中发现，部分材料覆盖了知识点，却不适用于实际岗位','Preliminary reviews uncovered materials that covered the required topics but did not fit welding work.'),
     steps:[
       { tab:t('对比档案','Profiles'), title:t('同样是转岗，缺项各不相同','Same transfer, different gaps'),
         problem:t('两位装配工都要转到焊接岗，一位缺少证书，另一位有证书但仍有知识薄弱项','Two assembly workers move to welding. One lacks a certificate. The other has one but still needs training.'),
@@ -57,8 +62,10 @@ export const projects: Product[] = [
   },
   {
     id:'anti-fraud', index:'03', shortTitle:t('反诈助手','FraudGuard AI'), category:t('多模态反诈对话助手','Multimodal fraud detection'),
-    role:t('团队项目　产品负责人','Team project · Product lead'),
-    summary:t('在同一段对话里补充短信和录音，回看风险从哪一步开始变化','Add a message or recording to the same conversation and see when risk changes.'),
+    role:t('产品负责人　设计连续对话与证据时间轴','Product lead · Conversation and evidence timeline'),
+    summary:t('接到可疑来电后，用户需要结合后续短信和转账要求判断风险','People receiving a suspicious call need to evaluate it alongside later messages and payment requests.'),
+    decision:t('在同一会话补充证据，先给出风险和行动建议，再展开判断依据','Keep evidence in one thread. Show risk and recommended actions before the detailed reasoning.'),
+    validation:t('完成小程序原型，用模拟客服诈骗案例演示风险变化和证据回查','Built a mini program prototype and used a simulated support scam to show changes in risk and trace each piece of evidence.'),
     steps:[
       { tab:t('登录体验','Sign in'), title:t('输入密码时，两个保镖闭眼','The guards look away'),
         problem:t('移动鼠标，它们会跟着看。点一下密码框，再试试显示密码','Move the pointer, select the password field, then reveal the sample password.'),
@@ -84,10 +91,11 @@ export const target = t('AI 产品经理 / 产品经理', 'AI Product Manager / 
 export const school = t('河南工业大学　人工智能本科　2028 届', 'Henan University of Technology · BSc in AI · 2028')
 export const roles = [
   { time:'2026.08 – 2026.12', company:t('百融智能','Bairong AI'), title:t('语音产品实习生','Voice Product Intern'), work:t('语音平台竞品分析、PRD 撰写与原型验证，设计并执行海外业务语音效果评测','Analysed voice platforms, wrote PRDs, validated prototypes and evaluated speech quality for international use cases') },
-  { time:'2026.07', company:t('科大讯飞','iFLYTEK'), title:t('算法开发实习生','Algorithm development intern'), work:t('模型效果评测与并发压测，比较不同并发下的延迟和显存占用','Model evaluation and load testing across concurrency levels, tracking latency and GPU memory use') },
+  { time:'2026.07', company:t('科大讯飞','iFLYTEK'), title:t('算法开发实习生','Algorithm development intern'), work:t('对比不同噪声下的降噪效果，延长并发压测后发现部分配置显存超限','Compared denoising under different noise levels and identified memory overruns in extended load tests') },
   { time:'2025.09 – 2025.12', company:t('讯飞聆智','iFLYTEK Lingzhi'), title:t('前端开发实习生','Frontend development intern'), work:t('使用 Vue 参与新闻模块和数据可视化开发，负责接口联调','News features, data visualization and API integration') },
 ]
 export const awards = [
+  t('软件著作权　3 项','3 software copyrights'),
   t('第十五届中国软件杯　国家级三等奖','15th China Software Cup · National third prize'),
   t('河南省人工智能创新大赛　一等奖','Henan AI Innovation Competition · First prize'),
   t('讯飞杯　校级二等奖','iFLYTEK Cup · University second prize'),

@@ -28,6 +28,7 @@ export interface WorldControl {
   keys: Set<string>
   stick: { x: number; y: number }
   boostTouch: () => boolean
+  onReady: () => void
   onSpeed: (value: number) => void
   onNear: (id: WorldStationId | null) => void
 }
@@ -59,6 +60,8 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
   const RIDE_R = 17
   const CAR_R = 0.98
 
+  let disposed = false
+  let firstFrame = true
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
@@ -66,7 +69,7 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.04
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.outputColorSpace = THREE.SRGBColorSpace
 
   const scene = new THREE.Scene()
@@ -683,17 +686,33 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
     facadePlane.position.set(0, 2.68, 2.605)
     facadePlane.castShadow = false
     group.add(facadePlane)
-    const loader = new THREE.TextureLoader()
+    // Keep a complete canvas on the GPU even when an SVG cannot decode.
+    const titles = ['OnePhoto', 'SafeOnboard', 'FraudGuard']
     for (const [i, src] of [travelArt, factoryArt, guardArt].entries()) {
-      const poster = loader.load(src, tex => {
-        const ratio = tex.image.width / tex.image.height
-        tex.repeat.set(Math.min(1, 2.04 / ratio), Math.min(1, ratio / 2.04))
-        tex.offset.set((1 - tex.repeat.x) / 2, (1 - tex.repeat.y) / 2)
+      const fallback = (g: CanvasRenderingContext2D, w:number, h:number) => {
+        g.fillStyle = ['#e9cf9c','#a5dbf6','#c7c4fa'][i]!
+        g.fillRect(0,0,w,h)
+        g.fillStyle = '#152d38'
+        g.font = 'bold 70px ' + FONT_UI
+        g.textAlign = 'center'
+        g.textBaseline = 'middle'
+        g.fillText(titles[i]!,w/2,h/2,w-40)
+      }
+      const {g,canvas,texture} = canvasTexture(560,276,fallback)
+      const image = new Image()
+      image.onload = () => {
+        if (disposed || !image.naturalWidth || !image.naturalHeight) return
+        const scale = Math.max(canvas.width/image.naturalWidth,canvas.height/image.naturalHeight)
+        const w = image.naturalWidth * scale, h = image.naturalHeight * scale
+        try {
+          g.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h)
+        } catch { fallback(g,canvas.width,canvas.height) }
+        texture.needsUpdate = true
         needsRender = true
-      })
-      poster.colorSpace = THREE.SRGBColorSpace
+      }
+      image.src = src
       const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.79, 1.37),
-        new THREE.MeshBasicMaterial({ map: poster, toneMapped: false }))
+        new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }))
       panel.position.set((i - 1) * 3.12, 3.28, 2.63)
       group.add(panel)
     }
@@ -1377,10 +1396,10 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
      The finished headphones model, brought out as a plaza sculpture
      ============================================================ */
 
-  let headphonesDisposed = false
   ;(() => {
     const group = new THREE.Group()
     group.position.set(9.5, 0, 2.5)
+    group.scale.setScalar(.70)
     group.rotation.y = -0.6
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.95, 0.4, 36), stoneMat)
     plinth.position.y = 0.2
@@ -1394,13 +1413,13 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
       try {
         const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
         const { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js')
-        if (headphonesDisposed) return
+        if (disposed) return
         const loader = new GLTFLoader()
         loader.setMeshoptDecoder(MeshoptDecoder)
         loader.load(
           headphonesUrl,
           (gltf) => {
-            if (headphonesDisposed) return
+            if (disposed) return
             const root = gltf.scene
             const bounds = new THREE.Box3().setFromObject(root)
             const size = bounds.getSize(new THREE.Vector3())
@@ -1416,6 +1435,7 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
               }
             })
             group.add(root)
+            needsRender = true
           },
           undefined,
           (error) => {
@@ -1823,7 +1843,7 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
   const fireflySeeds: { x: number; z: number; y: number; phase: number; speed: number; radius: number }[] = []
   const fireflyGeo = new THREE.BufferGeometry()
   {
-    const count = reduced ? 48 : software ? 105 : 176
+    const count = reduced ? 0 : software ? 52 : 82
     const positions = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
       const angle = rnd() * Math.PI * 2
@@ -2154,7 +2174,8 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
     // While a window covers the world, stop rendering: the DOM layer gets the
     // whole compositor and dragging / resizing stays glassy.
     const paused = control.paused()
-    if (paused && !needsRender && nightMix === Number(control.night())) {
+    const still = reduced && !control.started()
+    if ((paused || still) && !needsRender && nightMix === Number(control.night())) {
       raf = requestAnimationFrame(frame)
       return
     }
@@ -2283,10 +2304,10 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
     blobMat.opacity = 0.6 - 0.25 * mix
     for (const item of glows) item.mat.emissiveIntensity = item.day + (item.night - item.day) * mix
 
-    lighthouse.beacon.rotation.y += dt * 0.46
+    if (!reduced) lighthouse.beacon.rotation.y += dt * 0.46
     lighthouse.beamMat.opacity = 0.15 * mix
-    fireflyMat.opacity = 0.58 + 0.4 * mix
-    fireflyMat.size = .42 + .48 * mix
+    fireflyMat.opacity = .18 + .53 * mix
+    fireflyMat.size = .27 + .38 * mix
     if (!reduced) {
       const attribute = fireflyGeo.attributes.position as Three.BufferAttribute
       const array = attribute.array as Float32Array
@@ -2299,7 +2320,7 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
       attribute.needsUpdate = true
     }
     lighthouse.beamLight.intensity = 520 * mix
-    lighthouse.beaconLight.intensity = 150 * mix * (0.96 + 0.04 * Math.sin(t * 5.1))
+    lighthouse.beaconLight.intensity = 150 * mix * (reduced ? 1 : 0.96 + 0.04 * Math.sin(t * 5.1))
 
     /* ---- ambient motion ---- */
     if (!reduced) {
@@ -2329,7 +2350,7 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
       camPos.y = reduced ? gy : damp(camPos.y, gy, 1.1, dt)
       camPos.z = reduced ? gz : damp(camPos.z, gz, 1.1, dt)
       camLook.x = reduced ? 0 : damp(camLook.x, 0, 1.1, dt)
-      camLook.y = damp(camLook.y, 0.5, 1.1, dt)
+      camLook.y = reduced ? .5 : damp(camLook.y, 0.5, 1.1, dt)
       camLook.z = damp(camLook.z, -1, 1.1, dt)
     } else {
       const fx = -Math.sin(heading)
@@ -2369,11 +2390,17 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
       const inFront = tmp.z > -1 && tmp.z < 1
       const onScreen = inFront && tmp.y < 1.22 && sx > 82 && sx < width - 82 && sy > 104 && sy < height - 84
       el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`
+      const tabIndex = onScreen && started && driving ? 0 : -1
+      if (el.tabIndex !== tabIndex) el.tabIndex = tabIndex
       el.style.opacity = onScreen && started ? '1' : '0'
       el.style.pointerEvents = onScreen && started ? 'auto' : 'none'
     }
 
     renderer.render(scene, camera)
+    if (firstFrame) {
+      firstFrame = false
+      control.onReady()
+    }
     raf = requestAnimationFrame(frame)
   }
 
@@ -2417,7 +2444,7 @@ export function mountWorld(args: WorldMountArgs): WorldHandle {
   return {
     setLabel,
     dispose() {
-      headphonesDisposed = true
+      disposed = true
       cancelAnimationFrame(raf)
       ro.disconnect()
       scene.traverse((object) => {

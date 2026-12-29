@@ -15,6 +15,22 @@ npm run dev
 
 《time machine》的封面来自音频内嵌图片，其余封面按 Apple Music 的发行版本匹配，包括[刻在我心底的名字](https://music.apple.com/tw/album/1528149434)、[年少有为](https://music.apple.com/tw/album/1411387580)、[薛之谦](https://music.apple.com/tw/album/1789061389)、[鱼仔](https://music.apple.com/tw/album/1238558199) 和[浴室 (2019 Reprise)](https://music.apple.com/tw/album/1482252439)。
 
+## 维护入口
+
+| 职责 | 文件 |
+| --- | --- |
+| 首页、导航和快捷键 | `src/views/WorldView.vue` |
+| 应用切换、收起与焦点 | `src/app/windows/usePanels.ts` |
+| 窗口尺寸与动画 | `src/components/world/AppWindow.vue` |
+| 简历和三个产品的中英文内容 | `src/data/products.ts` |
+| 可回答的问题及答案 | `src/data/assistant-scope.ts`、`src/data/assistant.ts` |
+| 服务端主题匹配 | `api/topics.ts` |
+| Vite 本地接口和 Pages 生产接口 | `api/assistant.ts`、`functions/api/assistant.ts` |
+| 场景与加载回退 | `src/components/world/WorldStage.vue`、`world-scene.ts`、`src/assets/interaction/island-preview.webp` |
+| 音频播放和曲目 | `src/app/record-player.ts`、`src/data/after-class.ts` |
+
+本地和线上接口都调用同一份主题分类逻辑。修改接口时同时验证两个入口。构建只复制 `vite.config.ts` 列出的公开资源。依赖、备份、测试截图和构建产物留在本机。
+
 ## Cloudflare Pages
 
 在 Workers & Pages 中创建 Pages 项目并[连接 GitHub](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/)。选择 `one23-coder/self-profile`，生产分支为 `main`，根目录保留默认值。
@@ -35,7 +51,8 @@ Pages 会从仓库根目录的 `functions/api/assistant.ts` 部署助手接口�
 node scripts/test-api.mjs
 node scripts/test-interactions.mjs
 node scripts/test-records.mjs
+node scripts/test-layout.mjs
 npm run test:share
 ```
 
-后三项需要先构建项目并在本机安装 Chrome，可用环境变量 `CHROME_PATH` 指定浏览器路径。
+后四项需要先构建项目并在本机安装 Chrome，可用环境变量 `CHROME_PATH` 指定浏览器路径。

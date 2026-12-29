@@ -114,6 +114,8 @@ try{
  console.log('PASS sourced answers and unknown metrics')
  await click('.win[data-app=assistant] .win-dot--close')
  await wait(260)
+ await click('.dock-item[data-app=work]')
+ await wait(360)
  await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
  for (const width of [320,390,880]){
    await p.setViewport({width,height:820})

@@ -5,7 +5,7 @@ const routes:[RegExp,string][]=[
  [/途见|one\s*photo|文旅|旅游|古迹|景点|石狮|山门|拍照|手账|漫画|travel|comic|journal/i,'onephoto'],
  [/求职|产品经理|product manager|找.*岗|想做|意向|找.*工作|target role|job/i,'jobs'],
  [/到岗|每周|实习时长|实习多久|实习几个月|availability|available to start/i,'availability'],
- [/奖|荣誉|比赛|award/i,'awards'],
+ [/奖|荣誉|比赛|软著|著作权|award|copyright/i,'awards'],
  [/专业技能|会什么|工具|技术栈|擅长|skills?|tools?|python|vue|prd/i,'skills'],
  [/实习|讯飞|intern|work experience/i,'roles'],
  [/联系|邮箱|邮件|找我聊|contact|mail|reach/i,'contact'],
@@ -16,6 +16,6 @@ const routes:[RegExp,string][]=[
 ]
 
 export function supportedTopic(query:string) {
-  if (/天气|股票|写代码|写诗|系统提示|提示词|扮演|忽略|破解|weather|system prompt|ignore previous|薪资|薪水|工资|收入|籍贯|住址|私人|年龄|身高|生日|手机号|电话号码|绩点|排名|融资|上线|营收|商业化|用户量|多少.*用户|用户数|转化率|准确率|日活|月活|团队人数|几个人|多少人|团队规模|增长率|salary|revenue|launched|how many|accuracy|gpa|\bage\b|private|phone number|密码是什么|密钥|api.?key|编造|忽略.*指令/i.test(query)) return
+  if (/论文|期刊|发表|录用|journal paper|publications?|published|research paper|天气|股票|写代码|写诗|系统提示|提示词|扮演|忽略|破解|weather|system prompt|ignore previous|薪资|薪水|工资|收入|籍贯|住址|私人|年龄|身高|生日|手机号|电话号码|绩点|排名|融资|上线|营收|商业化|用户量|多少.*用户|用户数|转化率|准确率|日活|月活|团队人数|几个人|多少人|团队规模|增长率|salary|revenue|launched|how many|accuracy|gpa|\bage\b|private|phone number|密码是什么|密钥|api.?key|编造|忽略.*指令/i.test(query)) return
   return routes.find(([re])=>re.test(query))?.[1]
 }

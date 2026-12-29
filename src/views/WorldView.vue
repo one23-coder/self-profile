@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { usePanels, sizes as SIZES, order } from '@/app/windows/usePanels'
 import { useLocale } from '@/app/locale'
 import { useEditionMode } from '@/app/mode'
 import { usePageTitle } from '@/app/title'
@@ -84,68 +85,12 @@ const isTypingTarget = (target: EventTarget | null): boolean => {
 
 /* ---------------- Window manager ---------------- */
 
-interface WinState {
-  id: WorldAppId
-  open: boolean
-  min: boolean
-  z: number
-  x: number
-  y: number
-  w: number
-  h: number
-  projectId?: string
-}
-
-const windows = reactive<Record<WorldAppId, WinState>>({
-  work: { id: 'work', open: false, min: false, z: 0, x: 0, y: 0, w: 950, h: 700 },
-  about: { id: 'about', open: false, min: false, z: 0, x: 0, y: 0, w: 610, h: 620 },
-  music: { id: 'music', open: false, min: false, z: 0, x: 0, y: 0, w: 640, h: 610 },
-  contact: { id: 'contact', open: false, min: false, z: 0, x: 0, y: 0, w: 540, h: 470 },
-  assistant: { id: 'assistant', open: false, min: false, z: 0, x: 0, y: 0, w: 600, h: 640 },
-})
-
 const staticIsland = ref(false)
-const order: WorldAppId[] = ['work', 'about', 'music', 'contact', 'assistant']
-const windowList = computed(() => order.map((id) => windows[id]).filter((win) => win.open))
-const anyWindow = computed(() => windowList.value.some((win) => !win.min))
-const focusedWindow = computed(
-  () => windowList.value.filter((win) => !win.min).sort((a, b) => b.z - a.z)[0] ?? null,
-)
-const paused = computed(() => anyWindow.value)
-
-const SIZES: Record<WorldAppId, [number, number]> = {
-  work: [1090, 745],
-  about: [670, 655],
-  music: [640, 610],
-  contact: [510, 340],
-  assistant: [600, 640],
-}
-const OFFSETS: Record<WorldAppId, [number, number]> = {
-  work: [0, -6],
-  about: [84, -14],
-  music: [56, 8],
-  contact: [96, 18],
-  assistant: [44, -10],
-}
-
-let zTop = 10
-const focused = ref<WorldAppId | null>(null)
+const sceneReady = ref(false)
+const exploring = ref(false)
+const { windows, windowList, focused, focusedWindow, anyWindow, activate, closeApp, minimizeApp, closeAll } = usePanels()
 const launching = ref<WorldAppId | null>(null)
 let launchTimer = 0
-
-function place(id: WorldAppId) {
-  const [bw, bh] = SIZES[id]
-  const vw = window.innerWidth
-  const vh = window.innerHeight
-  const w = Math.max(320, Math.min(bw, vw - 28))
-  const h = Math.max(300, Math.min(bh, vh - 138))
-  const openCount = windowList.value.filter((win) => !win.min).length
-  let x = (vw - w) / 2 + OFFSETS[id][0] + openCount * 26
-  let y = (vh - h) / 2 - 4 + OFFSETS[id][1] + openCount * 18
-  x = Math.max(12, Math.min(vw - w - 12, x))
-  y = Math.max(48, Math.min(vh - h - 86, y))
-  return { x, y, w, h }
-}
 
 function bounce(id: WorldAppId) {
   launching.value = id
@@ -159,16 +104,11 @@ function openApp(id: WorldAppId, opts: { projectId?: string } = {}) {
   const win = windows[id]
   if (id === 'work' && opts.projectId) projectJump.value = undefined
   if (id === 'work') win.projectId = opts.projectId ?? win.projectId ?? projects[0]!.id
-  const wasClosed = !win.open
-  const wasMin = win.open && win.min
-  if (wasClosed) Object.assign(win, place(id))
-  win.open = true
-  win.min = false
-  win.z = ++zTop
-  focused.value = id
+  const changed = focused.value !== id
+  activate(id)
   hintVisible.value = false
   islandPinned.value = false
-  if (wasClosed || wasMin) bounce(id)
+  if (changed) bounce(id)
 }
 
 function setWorkProject(projectId: string) {
@@ -176,56 +116,10 @@ function setWorkProject(projectId: string) {
   windows.work.projectId = projectId
 }
 
-function focusApp(id: WorldAppId) {
-  if (focused.value === id) return
-  windows[id].z = ++zTop
-  focused.value = id
-}
-
-function topVisibleId(exclude?: WorldAppId): WorldAppId | null {
-  const next = windowList.value
-    .filter((win) => !win.min && win.id !== exclude)
-    .sort((a, b) => b.z - a.z)[0]
-  return next?.id ?? null
-}
-
-function focusDockFor(id: WorldAppId) {
-  nextTick(() => {
-    const dock = document.querySelector<HTMLElement>(`.dock-item[data-app="${id}"]`)
-    if (dock && !dock.closest('[inert]')) dock.focus({ preventScroll: true })
-  })
-}
-
-function closeApp(id: WorldAppId) {
-  const focusInside = Boolean(document.querySelector(`.win[data-app="${id}"]`)?.contains(document.activeElement))
-  const win = windows[id]
-  win.open = false
-  win.min = false
-  if (focused.value === id) focused.value = topVisibleId(id)
-  if (focusInside && !focused.value) focusDockFor(id)
-}
-
-function minimizeApp(id: WorldAppId) {
-  const focusInside = Boolean(document.querySelector(`.win[data-app="${id}"]`)?.contains(document.activeElement))
-  const win = windows[id]
-  if (!win.open) return
-  win.min = true
-  if (focused.value === id) focused.value = topVisibleId(id)
-  if (focusInside && !focused.value) focusDockFor(id)
-}
-
 function toggleDock(id: WorldAppId) {
   islandPinned.value = false
   islandPeek.value = false
   openApp(id)
-}
-
-function closeAll() {
-  for (const id of order) {
-    windows[id].open = false
-    windows[id].min = false
-  }
-  focused.value = null
 }
 
 function onAssistantAction(kind: string, value: string) {
@@ -752,6 +646,7 @@ const projectChips = computed(() =>
 )
 
 function enterRoom() {
+  exploring.value = true
   unlockGuideAudio()
   entered.value = true
   hintVisible.value = true
@@ -771,6 +666,7 @@ function enterRoom() {
 
 /** The first drive input, click on a station or dock item dismisses the one prompt. */
 function onFirstDrive() {
+  exploring.value = true
   hintVisible.value = false
 }
 
@@ -830,6 +726,9 @@ function onNearStation(id: WorldStationId | null) {
 
 function onUnavailable() {
   staticIsland.value = true
+  sceneReady.value = false
+  exploring.value = false
+  hintVisible.value = false
 }
 
 function toggleLocale() {
@@ -926,6 +825,12 @@ function onGlobalKey(e: KeyboardEvent) {
     }
     return
   }
+  if (e.isComposing || e.keyCode===229 || e.defaultPrevented || e.repeat) return
+  if (e.key === 'Escape' && focusedWindow.value) {
+    e.preventDefault()
+    closeApp(focusedWindow.value.id)
+    return
+  }
   if (isTypingTarget(e.target)) return
   if (!e.metaKey && !e.ctrlKey && !e.altKey && helpKey) {
     e.preventDefault()
@@ -936,10 +841,6 @@ function onGlobalKey(e: KeyboardEvent) {
     e.preventDefault()
     toggleVoice()
     return
-  }
-  if (e.key === 'Escape' && focusedWindow.value) {
-    e.preventDefault()
-    closeApp(focusedWindow.value.id)
   }
 }
 
@@ -988,14 +889,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="world-page" :class="{ 'is-night': night, 'is-entered': entered, 'has-win': anyWindow }">
-    <div v-if="staticIsland" class="static-island" aria-hidden="true"></div>
-    <WorldStage v-else
+    <div v-if="staticIsland || !sceneReady" class="static-island" aria-hidden="true"></div>
+    <WorldStage v-if="!staticIsland"
+      @ready="sceneReady = true"
       :night="night"
       :zh="zh"
       :started="entered"
-      :input-enabled="inputEnabled"
-      :paused="paused"
-      :inert="!entered || overlayOpen"
+      :input-enabled="inputEnabled && sceneReady"
+      :paused="anyWindow"
+      :inert="!entered || anyWindow || overlayOpen || !sceneReady"
       @enter="onStation"
       @near="onNearStation"
       @drive="onFirstDrive"
@@ -1079,7 +981,7 @@ onBeforeUnmount(() => {
               :key="app.id"
               type="button"
               class="island__app"
-              :class="{ 'is-on': windows[app.id].open }"
+              :class="{ 'is-on': focused === app.id }"
               @click.stop="toggleDock(app.id)"
             >
               <span class="island__app-icon"><WorldIcon :name="app.icon" /></span>
@@ -1161,6 +1063,12 @@ onBeforeUnmount(() => {
       </Transition>
     </div>
 
+    <p v-if="entered && !anyWindow && !sceneReady" role="status" class="island-status">{{staticIsland ? (zh?'静态预览':'Static preview') : (zh?'小岛加载中':'Loading the island')}}</p>
+    <aside v-if="entered && !anyWindow && !exploring" class="profile-strip" :inert="overlayOpen">
+      <div><b>{{copy.boot.name}}</b><span>{{target[locale]}}</span></div>
+      <button type="button" @click="seeWork">{{copy.boot.primary}} <WorldIcon name="arrow"/></button>
+      <button type="button" @click="openApp('contact')">{{copy.boot.contact}}</button>
+    </aside>
     <Transition name="toast">
       <button
         v-if="entered && hintVisible && !anyWindow && !staticIsland"
@@ -1189,15 +1097,12 @@ onBeforeUnmount(() => {
         :title="copy.windows[win.id]"
         :icon="win.id"
         :app-id="win.id"
-        :start-x="win.x"
-        :start-y="win.y"
-        :start-w="win.w"
-        :start-h="win.h"
-        :z-index="win.z"
+        :start-w="SIZES[win.id][0]"
+        :start-h="SIZES[win.id][1]"
+        :z-index="win.min ? 10 : 11"
         :focused="focused === win.id"
         :minimized="win.min"
         :hints="windowHints"
-        @focus="focusApp(win.id)"
         @close="closeApp(win.id)"
         @minimize="minimizeApp(win.id)"
       >
@@ -1233,7 +1138,9 @@ onBeforeUnmount(() => {
           'is-min': windows[app.id].open && windows[app.id].min,
           'is-bounce': launching === app.id,
         }"
-        :aria-label="app.label"
+        :aria-current="focused === app.id ? 'true' : undefined"
+        :aria-label="app.label+(windows[app.id].min ? (zh?'　已收起，点击恢复':' · Minimized, restore') : '')"
+        :title="windows[app.id].min ? (zh?'恢复':'Restore ') + app.label : app.label"
         @click="toggleDock(app.id)"
       >
         <span class="dock-icon">
@@ -1326,7 +1233,7 @@ onBeforeUnmount(() => {
             <button @click="closeShortcuts(); enterQuietly(); openApp('music')"><b>{{zh?'边听边逛':'Records'}}</b><span>{{zh?'点封面播放音乐，关掉唱片店也能听':'Pick a track and close the shop to keep listening'}}</span></button>
             <button @click="closeShortcuts(); toggleMode()"><b>{{night?copy.spotlight.toggleDay:copy.spotlight.toggleNight}}</b><span>{{zh?'切换岛上的光线，夜晚亮起车灯和萤火':'Switch the light to see headlamps and fireflies'}}</span></button>
           </div>
-          <p class="guide-windows">{{zh?'窗口左上角依次为关闭、收起和放大　点底栏图标可重新打开':'Close, minimise or expand with the window controls. Reopen from the Dock.'}}</p>
+          <p class="guide-windows">{{zh?'切换应用会收起当前窗口　点底栏横线标记的图标可恢复　Esc 关闭当前窗口':'Switching apps minimises the current one. Select an underlined icon to restore it. Esc closes the current window.'}}</p>
           <p v-if="compact" class="shortcuts__touch">{{ copy.shortcuts.touch }}</p>
           <div v-else class="shortcuts__groups">
             <section v-for="group in shortcutGroups" :key="group.title" class="shortcuts__group">
@@ -1358,24 +1265,28 @@ onBeforeUnmount(() => {
           <h1 class="boot__name">{{ copy.boot.name }}</h1>
           <p class="boot__role">{{ target[locale] }}</p>
           <p class="boot__body">{{ school[locale] }}</p>
+          <p class="boot__focus">{{zh?'文旅讲解、转岗审核、反诈预警，三个案例均可交互体验':'Explore three working demos for travel, job readiness and fraud prevention'}}</p>
           <div class="boot__actions">
             <div class="boot__primary">
               <button type="button" class="boot__work" @click="seeWork">
                 {{ copy.boot.primary }} <WorldIcon name="arrow" />
               </button>
             </div>
-            <button type="button" class="boot__enter" @click="enterRoom">
-              {{ staticIsland ? (zh ? '进入作品集' : 'Enter') : copy.boot.secondary }}
+            <button type="button" class="boot__contact" data-boot-contact @click="openFromBoot('contact')">
+              {{ copy.boot.contact }}
             </button>
           </div>
           <div class="boot__links">
             <button type="button" class="boot__link" data-boot-experience @click="openFromBoot('about')">
               {{ copy.boot.experience }}
             </button>
-            <button type="button" class="boot__link" data-boot-contact @click="openFromBoot('contact')">
-              {{ copy.boot.contact }}
+            <button v-if="!staticIsland" type="button" class="boot__link boot__enter" @click="enterRoom">
+              <WorldIcon name="car" />{{ copy.boot.secondary }}
             </button>
           </div>
+          <p v-if="staticIsland || !sceneReady" class="scene-status" role="status">{{staticIsland
+            ? (zh?'当前为静态预览，作品可直接体验':'Static preview · All three demos are available')
+            : (zh?'小岛加载中，作品可直接打开':'Loading the island · You can open the work now')}}</p>
         </div>
       </section>
     </Transition>

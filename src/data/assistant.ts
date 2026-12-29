@@ -48,8 +48,7 @@ export function answerQuestion(query:string, zh:boolean, intent?:string) {
   const link=[showcase[idx]!]
   const line=(n:number)=>p.steps[n]!.decision[lang]
   if(/负责|分工|角色|职责|贡献|做了什么|role|responsib|contribut/i.test(query)){
-    const work=idx===0?(zh?'独立开发 Web 端和微信小程序，串联拍照识别、现场讲解与游后创作':'Designed and developed the web and mini app experiences from photo recognition through travel storytelling.'):idx===1?line(0)+'\n'+line(2):line(1)+'\n'+line(3)
-    return reply(p.role[lang]+'\n'+work,link,source)
+    return reply([p.role[lang],p.decision[lang],p.validation[lang]].join('\n'),link,source)
   }
   if(idx===0){
     if(/史实|画风|冲突|historical/i.test(query))return reply(zh?'讲解区分史实、地方记载和传说。画风可能改变建筑形制时，游客可以选择保留画风或优先还原建筑':'The guide distinguishes history, local records and legends. Visitors can prioritise a visual style or architectural fidelity.',link,source)

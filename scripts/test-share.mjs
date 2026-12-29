@@ -92,7 +92,7 @@ try{
   check('about résumé',!banned.test(await text()) && ['百融智能','科大讯飞','讯飞聆智','语音产品实习生'].every(s=>resumeText.includes(s)))
   await click(control('about','close'))
   await gone(app('about'))
-  check('focus returns to work',!!await p.$(work+':not(.is-inactive)'))
+  check('switching parks work in the dock',!!await p.$(dock('work')+'.is-min') && !await p.$('.win:not([inert])'))
   await click(dock('contact'))
   await wait(340)
   check('email only',await p.$$eval('.write-me a',a=>a.length===1&&a[0].href.startsWith('mailto:')))

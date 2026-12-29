@@ -17,6 +17,7 @@ const emit = defineEmits<{
   enter: [station: WorldStation]
   near: [id: WorldStationId | null]
   drive: []
+  ready: []
   unavailable: []
 }>()
 
@@ -188,6 +189,7 @@ watch(near, (id) => {
 
 const speed = ref(0)
 const control: WorldControl = {
+  onReady: () => emit('ready'),
   onSpeed: value => { speed.value = value },
   night: () => props.night,
   started: () => props.started,
@@ -201,6 +203,7 @@ const control: WorldControl = {
   },
 }
 
+let unmounted = false
 onMounted(async () => {
   const el = host.value
   const target = canvas.value
@@ -212,10 +215,13 @@ onMounted(async () => {
   }
   try {
     // Canvas-painted lettering (signs, badge, postcard) should use the real faces.
-    await document.fonts?.ready
-    const THREE = await import('three')
-    const { RoundedBoxGeometry } = await import('three/examples/jsm/geometries/RoundedBoxGeometry.js')
-    const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js')
+    const [THREE, { RoundedBoxGeometry }, { RoomEnvironment }] = await Promise.all([
+      import('three'),
+      import('three/examples/jsm/geometries/RoundedBoxGeometry.js'),
+      import('three/examples/jsm/environments/RoomEnvironment.js'),
+      Promise.race([document.fonts?.ready, new Promise(resolve => setTimeout(resolve, 500))]),
+    ])
+    if (unmounted) return
     handle = mountWorld({
       THREE,
       RoundedBox: RoundedBoxGeometry,
@@ -238,6 +244,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  unmounted = true
   handle?.dispose()
   handle = null
   window.removeEventListener('keydown', onKeyDown)
@@ -255,6 +262,7 @@ onBeforeUnmount(() => {
   >
     <canvas
       ref="canvas"
+      @webglcontextlost.prevent="emit('unavailable')"
       class="world-stage__canvas"
       role="img"
       :aria-label="
@@ -273,9 +281,10 @@ onBeforeUnmount(() => {
         v-for="item in labelItems"
         :key="item.station.id"
         :ref="(el) => bindLabel(item.station.id, el)"
+        tabindex="-1"
         type="button"
         class="station-label"
-        :class="{ 'is-near': near === item.station.id, 'is-lamp': item.station.app === 'lamp' }"
+        :class="{ 'is-near': near === item.station.id, 'is-lamp': item.station.app === 'lamp', 'is-work':item.station.app === 'work' }"
         @click="openStation(item.station)"
       >
         <span class="station-label__kicker">{{ item.kicker }}</span>

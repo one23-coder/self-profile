@@ -35,7 +35,7 @@ const time = (s:number) => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStar
       </article>
     </section>
     <section>
-      <h3>{{zh?'竞赛荣誉':'Awards'}}</h3>
+      <h3>{{zh?'成果与荣誉':'Achievements and awards'}}</h3>
       <p v-for="award in awards" :key="award.en">{{award[lang]}}</p>
     </section>
   </div>
@@ -113,10 +113,10 @@ const time = (s:number) => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStar
 .bio section{margin:0 6%;padding:22px 0}
 .bio section+section{border-top:1px solid var(--wp-rule)}
 .bio h3{font-size:17px;font-weight:720;margin:0 0 12px;color:inherit}
-.bio article+article{margin-top:15px}
-.bio article div{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:14px;align-items:center}
-.bio time{margin-left:auto;font:12px 'JetBrains Mono',monospace;color:var(--wp-dim)}
-.bio section p{font-size:14px;color:var(--wp-ink-2);margin:5px 0;line-height:1.7}
+.bio article+article{margin-top:21px}
+.bio article div{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:16px;align-items:center}
+.bio time{margin-left:auto;font:14px 'JetBrains Mono',monospace;color:var(--wp-dim)}
+.bio section p{font-size:16px;color:var(--wp-ink-2);margin:5px 0;line-height:1.7}
 .write-me{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;padding:9%;color:#162a2c;background:linear-gradient(115deg,#f9f7ebfa,#f8f3ded6 46%,#ecebd849),url('/ink-tide/02-boat.webp') center/cover}
 .write-me .contact-mail{font:550 clamp(17px,5cqw,25px)/1.38 Inter,sans-serif;letter-spacing:-.02em;margin:0;color:inherit}
 .write-me .app-btn{background:#163d39;color:white;margin-top:5px}
@@ -126,6 +126,6 @@ const time = (s:number) => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStar
  .bio header small{display:block;max-width:15em;line-height:1.7}
  .bio section{padding:18px 0}
  .bio time{width:100%}
- .bio section p{font-size:13px}
+ .bio section p{font-size:15px}
 }
 </style>

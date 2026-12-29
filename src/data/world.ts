@@ -170,7 +170,7 @@ export const worldCopy = {
       primary: "看作品",
       secondary: "开车逛岛",
       experience: "关于",
-      contact: "联系",
+      contact: "联系我",
       hint: "WASD 驾驶　Shift 加速　靠近按 E 进入",
       touchHint: "拖动摇杆探索　轻触地标直接进入",
       hintGo: "看作品",
